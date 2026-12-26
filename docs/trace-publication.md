@@ -14,8 +14,13 @@ image and compose release directory for rollback.
 
 ## Hostname activation
 
-1. Verify the HostGator-authoritative lineage record resolves to the existing
-   site origin. Check A and AAAA for mismatches before certificate issuance.
+1. Manage DNS and delegation for benjaminlagrone.com through the GoDaddy
+   registrar API. Preserve the complete existing zone, including mail and
+   other subdomains. Stage its records and the lineage CNAME pointing to
+   benjaminlagrone.com in the GoDaddy zone. Verify the records against the
+   assigned GoDaddy nameservers before delegating to them. After the change,
+   verify both the registry delegation and the public A and AAAA answers
+   before certificate issuance.
 2. The target runner installs the dedicated bootstrap virtual host from
    deploy/nginx/lineage.benjaminlagrone.com.bootstrap.conf for HTTP-01 using
    /var/www/letsencrypt. Keep all other virtual hosts intact and test nginx
