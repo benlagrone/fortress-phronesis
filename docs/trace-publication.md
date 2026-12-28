@@ -12,6 +12,8 @@ benjaminlagrone-static, bound to 127.0.0.1:18020, and the source compose file
 is deploy/docker-compose.fortress-phronesis.yml. Preserve the previous exact
 image and compose release directory for rollback.
 
+The main site’s Lineage link opens `/lineage/` on its existing hostname. This route and the canonical Trace hostname serve the same reviewed files. The main-site section works independently of subdomain DNS.
+
 ## Hostname activation
 
 1. Manage DNS and delegation for benjaminlagrone.com through the GoDaddy
