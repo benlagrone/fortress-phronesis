@@ -90,6 +90,17 @@ contract for the author-work reader flow.
 This change does not add a new public route, host port, service, or environment
 variable. Legacy consumers may continue using `content` only.
 
+## Bible genealogy study
+
+The AugustineFE frontend includes the public study at `/bible/adam-to-jesus/`.
+It serves the pinned Lineage Trace viewer, its Bible-only graph, and the two
+cited Gospel paths from the same frontend image. Matthew 1 and Luke 3 reader
+windows link into the corresponding account. Opening a citation reads
+`POST /api/v1/scripture/verse` for its parallel translations. The saved
+citations and readings remain available when that call fails. Source visibility
+is stored only in the visitor's browser. The feature uses the existing frontend
+release and requires no new service, host, port, or authentication configuration.
+
 ## Browser Auth Bootstrap
 
 The public frontend renders immediately as an anonymous guest experience. It
