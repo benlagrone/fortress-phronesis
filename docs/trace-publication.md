@@ -14,6 +14,23 @@ image and compose release directory for rollback.
 
 The main site’s Lineage link opens `/lineage/` on its existing hostname. This route and the canonical Trace hostname serve the same reviewed files. The main-site section works independently of subdomain DNS.
 
+## Release a reviewed site archive
+
+Use the existing production environment and the SSH identity configured for the personal site.
+The deployment host needs read access to the private site repository through its existing GitHub identity.
+Take the source commit and family graph digest from the reviewed personal-site checkout.
+Supply the running commit as the rollback target. A stale value stops the release before any switch.
+
+```sh
+gh workflow run deploy-trace-archive.yml --repo benlagrone/fortress-phronesis --ref main \
+  -f source_sha="$REVIEWED_SITE_SHA" -f previous_sha="$RUNNING_SITE_SHA" \
+  -f graph_sha256="$REVIEWED_GRAPH_SHA256"
+```
+
+The workflow builds the exact Git archive on Contabo, tests a candidate container, and verifies the
+public family graph and biblical chart on both hostnames. Its rollback uses the preserved previous
+image and compose directory. The archive stays on the deployment host.
+
 ## Hostname activation
 
 1. Manage DNS and delegation for benjaminlagrone.com through the GoDaddy

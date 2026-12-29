@@ -1,0 +1,55 @@
+name: Deploy Trace site archive
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Reviewed benlagrone/benjaminlagrone.com main commit
+        required: true
+        type: string
+      previous_sha:
+        description: Expected currently running site commit
+        required: true
+        type: string
+      graph_sha256:
+        description: Approved public family graph SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: benjaminlagrone-static-prod
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    environment: prod
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, verify and release the exact source archive on Contabo
+        shell: bash
+        env:
+          SHA: ${{ inputs.source_sha }}
+          OLD: ${{ inputs.previous_sha }}
+          GRAPH: ${{ inputs.graph_sha256 }}
+          HOST: ${{ secrets.SOLOMONIC_CLOCK_DEPLOY_HOST }}
+          USERNAME: ${{ secrets.SOLOMONIC_CLOCK_DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.SOLOMONIC_CLOCK_DEPLOY_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.SOLOMONIC_CLOCK_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$OLD" =~ ^[a-f0-9]{40}$ && "$GRAPH" =~ ^[a-f0-9]{64}$ ]]
+          : "${HOST:?}" "${USERNAME:?}" "${SSH_KEY:?}" "${HOST_KEYS:?}"
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
+          target="$USERNAME@$HOST"
+          opts=(-i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes)
+          # Only these two reviewed Fortress scripts are sent by the workflow.
+          # The private site archive is made on the deployment host.
+          tar -czf - scripts/release-trace-archive.sh scripts/verify-trace-release.py |
+            ssh "${opts[@]}" "$target" "set -eu; umask 077; d=\$(mktemp -d); trap 'rm -rf \"\$d\"' EXIT; tar -xzf - -C \"\$d\"; bash \"\$d/scripts/release-trace-archive.sh\" '$SHA' '$OLD' '$GRAPH'"
