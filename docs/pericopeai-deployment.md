@@ -62,11 +62,14 @@ This is the minimal, repeatable way to deploy the coupled PericopeAI + Solomonic
 4) Frontend-only GitHub Actions redeploy:
    - Workflow: `.github/workflows/deploy-pericope-frontend.yml`
    - Use this when frontend/public media files need to be republished without waiting for a full corpus/API rollout.
-   - Normal source-repo handoff is a `repository_dispatch` event from
-     `AugustineFE/.github/workflows/build-pericope-frontend.yml` with
-     event type `deploy-pericope-frontend`, `fe_ref`, and `fe_sha` payload
-     fields. Manual `workflow_dispatch` remains available as the operator
-     fallback.
+   - After a release-branch push passes the build and container checks,
+     AugustineFE dispatches `deploy-pericope-frontend.yml` on Fortress `main`
+     with the frontend branch (`fe_ref`) and tested commit (`fe_sha`). Its
+     deployment job links the returned Fortress run and waits for its result.
+   - Configure the AugustineFE Actions secret `FORTRESS_WORKFLOW_TOKEN` with
+     a deployment credential scoped to `fortress-phronesis` with Actions write.
+     The production SSH credentials remain in the Fortress `prod` environment.
+     A manual dispatch of the same workflow remains available to operators.
    - If the server `AugustineFE` checkout is dirty, the workflow preserves it as
      `AugustineFE.pre-deploy-dirty-<timestamp>` and clones a clean checkout before
      pulling the requested frontend ref. The existing `AugustineFE/.env` is
