@@ -30,9 +30,10 @@ Pushes that change the mirrored `docs/author_acquisition.json` ledger also invok
 this API deployment runway after the service ledger has been published.
 Production frontend deploys are also owned by Fortress Phronesis. Normal
 frontend publication starts in `AugustineFE` CI, which build-smokes the pushed
-frontend SHA and then sends a `repository_dispatch` event to the Fortress
-frontend deploy workflow with the requested `fe_ref` and `fe_sha`. Manual
-`workflow_dispatch` in Fortress remains the operator fallback.
+frontend SHA, dispatches the Fortress frontend workflow with that `fe_ref`
+and `fe_sha`, and waits for the returned run to finish. The frontend CI job
+fails if the Fortress run fails. Operators can still dispatch the same workflow
+manually.
 
 Do not use `AugustineService/docker-compose.yml` for production API deploys.
 
